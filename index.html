@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pronos Miss France</title>
+<style>
+:root{--bg:#15101f;--card:#221a33;--card2:#2d2244;--gold:#e0b84c;--gold2:#f3d98b;--txt:#f6efe0;--mut:#a99fbd;--ok:#4fcf8f;--ko:#ef6f7e;--line:#3d3157}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#3a2660 0%,var(--bg) 60%) fixed;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom));min-height:100vh}
+header{text-align:center;padding:18px 12px 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:26px;margin:0;color:var(--gold2);letter-spacing:.5px}
+#sub{color:var(--mut);font-size:13px;margin-top:2px}
+main{max-width:820px;margin:0 auto;padding:8px 12px}
+h2{font-family:Georgia,serif;font-size:20px;margin:4px 0 10px;color:var(--gold2)}
+h3{font-size:15px;margin:16px 0 6px;color:var(--gold)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.addrow{display:flex;gap:8px;margin-bottom:6px}
+input,textarea{width:100%;background:#120d1c;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:140px;font-size:14px}
+.btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:#5b1f2b;color:#ffd9de;border:1px solid #8b3243}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.pchip{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+.pchip.on{background:var(--gold);color:#2a1d05;border-color:var(--gold);font-weight:700}
+.bar{position:sticky;top:0;z-index:5;background:rgba(21,16,31,.92);backdrop-filter:blur(6px);padding:8px 0;margin:0 -12px;padding-left:12px;padding-right:12px;border-bottom:1px solid var(--line)}
+.count{font-size:18px;font-weight:700;color:var(--gold2)}
+.count.full{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+.cand{position:relative;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:11px 10px 11px 12px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:68px;font-family:inherit}
+.cand .reg{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+.cand .nm{font-size:16px;font-weight:600;line-height:1.2}
+.cand.sel{border-color:var(--gold);background:linear-gradient(180deg,#3b2c5c,#2d2244)}
+.cand.sel::after{content:"✓";position:absolute;top:6px;right:9px;color:var(--gold2);font-weight:800}
+.cand.locked{opacity:.75;cursor:default}
+.cand.win{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(243,217,139,.35)}
+.cand .badge{font-size:11px;color:var(--ok);margin-top:3px}
+.star{position:absolute;bottom:0;right:2px;font-size:26px;line-height:1;color:#6b5f86;padding:9px 10px;cursor:pointer}
+.star.on{color:var(--gold2)}
+.cand.has-star.sel::after{top:6px}
+.banner{background:#33263f;border:1px dashed var(--gold);color:var(--gold2);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.banner.ok{border-color:var(--ok);color:#b9f3d6;background:#17332a}
+.rank{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:8px 0;cursor:pointer}
+.rank.first{border-color:var(--gold);background:linear-gradient(180deg,#3b2c5c,#241a38)}
+.rank .pos{font-size:26px;width:38px;text-align:center}
+.rank .who{flex:1;font-size:18px;font-weight:700}
+.rank .pts{font-size:26px;font-weight:800;color:var(--gold2)}
+.rank .pts small{font-size:12px;color:var(--mut);font-weight:400}
+.split{font-size:12px;color:var(--mut);font-weight:400;margin-top:2px}
+.detail{background:#1a1329;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:-2px 0 8px}
+.detail h4{margin:8px 0 4px;font-size:13px;color:var(--gold)}
+.chip{display:inline-block;background:var(--card2);border-radius:999px;padding:4px 10px;margin:3px 4px 3px 0;font-size:13px}
+.chip.ok{background:#17402f;color:#b9f3d6}
+.chip.ko{background:#46212b;color:#ffd0d6}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(26,19,41,.97);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:6px 2px;font-size:11px;cursor:pointer;font-family:inherit}
+nav button span{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--gold2)}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--gold);color:#2a1d05;padding:10px 16px;border-radius:999px;font-weight:700;z-index:50;transition:transform .25s}
+#toast.show{transform:translateX(-50%) translateY(0)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ol,ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1>👑 Pronos Miss France</h1><div id="sub"></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+
+<script>
+const KEY = 'pronos-miss-france-v1';
+const DEFAULT_CANDS = [
+"Alsace — Chiara Blazevic","Aquitaine — Solène Videau","Auvergne — Lina Berthelier","Bourgogne — Ilona Perrot",
+"Bretagne — Margot Ferré-Bernard","Centre-Val de Loire — Justine Bourrelier","Champagne-Ardenne — Céline Leduc",
+"Corse — Satine Nomary","Côte d'Azur — May Haoues","Franche-Comté — Emma Ninot","Guadeloupe — Julia Désirée",
+"Guyane — Sandra Justine","Île-de-France — Camilla Alash","Languedoc — Candice Gauch","Limousin — Élise Escuriol",
+"Lorraine — Léane Froment","Martinique — Maureen-Alycia Lucéa-Merlin","Mayotte — Emma Saïd Issouf",
+"Midi-Pyrénées — Carla Rachail","Nord-Pas-de-Calais — Shana Mendes","Nouvelle-Calédonie — Lana Prost",
+"Normandie — Pauline Gourlez","Pays de la Loire — Maëlle Hamon","Picardie — Marie Villez",
+"Poitou-Charentes — Mandy Goudal","Provence — Ophélie Vitalbo","Réunion — Laetitia Roguet",
+"Rhône-Alpes — Julia Grid-Costantino","Roussillon — Juliette Gauthier",
+"Saint-Martin / Saint-Barthélemy — Naïla Parotte","Tahiti — Leia Diard"
+].join('\n');
+
+/* ---------- utilitaires ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => 'p' + Math.random().toString(36).slice(2, 9);
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+function parseCands(txt, old){
+  const entries = txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const parts = l.split(/\s+[—–-]\s+|\s*[;|]\s*/);
+    return parts.length > 1 ? {region: parts[0].trim(), name: parts.slice(1).join(' - ').trim()} : {region:'', name:l};
+  });
+  const used = new Set();
+  const ids = entries.map(e => {
+    const m = old && old.find(o => o.region === e.region && o.name === e.name && !used.has(o.id));
+    if (m){ used.add(m.id); return m.id; }
+    return null;
+  });
+  // une seule ligne modifiée (faute de frappe corrigée) : on garde son identifiant
+  const missing = ids.map((x, i) => x ? -1 : i).filter(i => i >= 0);
+  const orphans = old ? old.filter(o => !used.has(o.id)) : [];
+  if (missing.length === 1 && orphans.length === 1){ ids[missing[0]] = orphans[0].id; used.add(orphans[0].id); }
+  return entries.map((e, i) => {
+    let id = ids[i] || 'c-' + slug(e.region + ' ' + e.name);
+    while (!ids[i] && used.has(id)) id += 'x';
+    used.add(id);
+    return {id, region:e.region, name:e.name};
+  });
+}
+const candsToText = cs => cs.map(c => c.region ? c.region + ' — ' + c.name : c.name).join('\n');
+
+function defaultState(){
+  return {edition:'Miss France 2027', bonus:3, candidates:parseCands(DEFAULT_CANDS), players:[],
+          results:{top12:[], top5:[], winner:null}};
+}
+let storageOK = true, warned = false;
+// Remet d'aplomb un état venant du stockage ou d'une sauvegarde ; null si inutilisable
+function normalize(s){
+  if (!s || typeof s !== 'object') return null;
+  const d = defaultState();
+  const seen = new Set();
+  const cands = Array.isArray(s.candidates) ? s.candidates
+    .filter(c => c && typeof c.id === 'string' && typeof c.name === 'string' && !seen.has(c.id) && seen.add(c.id))
+    .map(c => ({id:c.id, region:String(c.region || ''), name:c.name})) : d.candidates;
+  if (cands.length < 12) return null;
+  const arr = (a, max) => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string'))].slice(0, max) : [];
+  const pid = new Set();
+  const players = (Array.isArray(s.players) ? s.players : [])
+    .filter(p => p && typeof p.name === 'string' && p.name.trim())
+    .map(p => {
+      let id = typeof p.id === 'string' && !pid.has(p.id) ? p.id : uid();
+      pid.add(id);
+      return {id, name:p.name.slice(0, 20), top12:arr(p.top12, 12), top5:arr(p.top5, 5), winner:typeof p.winner === 'string' ? p.winner : null};
+    });
+  const r = s.results && typeof s.results === 'object' ? s.results : {};
+  return {
+    edition: typeof s.edition === 'string' && s.edition.trim() ? s.edition : d.edition,
+    bonus: Number.isInteger(s.bonus) ? Math.max(0, Math.min(20, s.bonus)) : d.bonus,
+    candidates: cands, players,
+    results: {top12:arr(r.top12, 12), top5:arr(r.top5, 5), winner:typeof r.winner === 'string' ? r.winner : null}
+  };
+}
+function load(){
+  let raw = null;
+  try{
+    raw = localStorage.getItem(KEY);
+    if (raw){
+      const s = normalize(JSON.parse(raw));
+      if (s) return s;
+      throw new Error('bad shape');
+    }
+  }catch(e){
+    if (raw){ try{ localStorage.setItem(KEY + '-corrupt', raw); }catch(_){} }  // on garde l'original illisible
+    else storageOK = false;
+  }
+  return defaultState();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
+  catch(e){ storageOK = false; if (!warned){ warned = true; toast('⚠️ Sauvegarde auto impossible : exporte (Admin)'); } }
+}
+let S = load();
+const ui = {tab:'joueurs', pid:null, open:null, reveal:null};
+
+const cand = id => S.candidates.find(c => c.id === id);
+const cn = id => { const c = cand(id); return c ? c.name : '?'; };
+const R = () => S.results;
+
+function cleanup(){
+  const ids = new Set(S.candidates.map(c => c.id));
+  const r = S.results;
+  r.top12 = r.top12.filter(id => ids.has(id));
+  r.top5 = r.top5.filter(id => r.top12.includes(id));
+  if (!r.top5.includes(r.winner)) r.winner = null;
+  S.players.forEach(p => {
+    p.top12 = p.top12.filter(id => ids.has(id));
+    p.top5 = p.top5.filter(id => ids.has(id) && (r.top12.length === 12 ? r.top12.includes(id) : true));
+    if (!p.top5.includes(p.winner)) p.winner = null;
+  });
+}
+
+function score(p){
+  const r = S.results;
+  const s12 = r.top12.length ? p.top12.filter(id => r.top12.includes(id)).length : 0;
+  const s5  = r.top5.length  ? p.top5.filter(id => r.top5.includes(id)).length : 0;
+  const sw  = (r.winner && p.winner === r.winner) ? S.bonus : 0;
+  return {s12, s5, sw, total: s12 + s5 + sw};
+}
+
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ---------- composants ---------- */
+function curPlayer(){
+  if (!S.players.length) return null;
+  let p = S.players.find(x => x.id === ui.pid);
+  if (!p){ p = S.players[0]; ui.pid = p.id; }
+  return p;
+}
+function playerChips(kind){
+  return '<div class="chips">' + S.players.map(p => {
+    const done = kind === '12' ? p.top12.length === 12 : (p.top5.length === 5 && p.winner);
+    return `<button class="pchip ${p.id === ui.pid ? 'on' : ''}" data-act="selPlayer" data-id="${p.id}">${esc(p.name)}${done ? ' ✓' : ''}</button>`;
+  }).join('') + '</div>';
+}
+function card(c, o){
+  const cls = ['cand', o.sel ? 'sel' : '', o.locked ? 'locked' : '', o.win ? 'win' : '', o.star ? 'has-star' : ''].join(' ');
+  const star = o.star ? `<span class="star ${o.win ? 'on' : ''}" data-act="win" data-id="${esc(c.id)}" role="button" aria-label="Choisir comme Miss France">${o.win ? '★' : '☆'}</span>` : '';
+  return `<button class="${cls}" data-act="${o.act}" data-id="${esc(c.id)}" aria-pressed="${!!o.sel}">
+    <span class="reg">${esc(c.region || ' ')}</span><span class="nm">${esc(c.name)}</span>${o.badge ? `<span class="badge">${o.badge}</span>` : ''}${star}</button>`;
+}
+const empty = msg => `<div class="panel"><p>${msg}</p></div>`;
+// Écran neutre : les choix d'un joueur ne s'affichent qu'après « Je suis … »
+function gate(p, step){
+  return `<div class="bar">${playerChips(step)}</div>
+    <div class="panel" style="text-align:center"><h2>🔒 Choix de ${esc(p.name)} masqués</h2>
+    <p class="mut">Seul(e) ${esc(p.name)} touche le bouton pour voir ou modifier ses choix.</p>
+    <div class="actions" style="justify-content:center"><button class="btn" data-act="reveal" data-id="${p.id}:${step}">Je suis ${esc(p.name)}</button></div></div>`;
+}
+
+/* ---------- vues ---------- */
+function vJoueurs(){
+  const rows = S.players.map(p => `<div class="row"><div><b>${esc(p.name)}</b>
+      <div class="mut">12 : ${p.top12.length}/12 ${p.top12.length === 12 ? '✓' : ''} · 5 : ${p.top5.length}/5 ${p.winner ? '· 👑 choisie ✓' : ''}</div></div>
+      <button class="ghost" data-act="delPlayer" data-id="${p.id}" aria-label="Supprimer">✕</button></div>`).join('')
+    || '<p class="mut">Aucun joueur pour l\'instant.</p>';
+  return `<section class="panel"><h2>Qui joue ?</h2>
+    <div class="addrow"><input id="newPlayer" placeholder="Prénom" maxlength="20" autocomplete="off"><button class="btn" data-act="addPlayer">Ajouter</button></div>
+    ${rows}</section>
+    <section class="panel"><h2>Comment ça marche</h2>
+    <ol>
+      <li><b>Les 12</b> : chacun choisit ses 12 demi-finalistes (onglet ①).</li>
+      <li>L'admin saisit les 12 officielles → <b>1 point</b> par bon choix.</li>
+      <li><b>Les 5</b> : chacun choisit 5 parmi les 12 officielles, plus sa Miss France ★ (onglet ②).</li>
+      <li>L'admin saisit les 5 et la Miss France → <b>1 point</b> par bonne finaliste, <b>+${S.bonus} points</b> si Miss France trouvée.</li>
+    </ol>
+    <p class="mut">Les choix d'un joueur sont masqués derrière un écran « Je suis … » : on joue chacun son tour, à la confiance. Tout est enregistré sur cet appareil.</p></section>`;
+}
+
+function vP12(){
+  const p = curPlayer();
+  if (!p) return empty('Ajoute d\'abord les joueurs dans l\'onglet 👥.');
+  const lock = R().top12.length === 12;
+  const n = p.top12.length;
+  if (!lock && n > 0 && ui.reveal !== p.id + ':12') return gate(p, '12');
+  const idx = S.players.indexOf(p), next = S.players[(idx + 1) % S.players.length];
+  return `<div class="bar">${playerChips('12')}
+      <div class="count ${n === 12 ? 'full' : ''}">${esc(p.name)} : ${n} / 12</div></div>
+    ${lock ? '<div class="banner">🔒 Les 12 officielles sont connues : les pronos sont verrouillés.</div>' : ''}
+    <div class="grid">${S.candidates.map(c => card(c, {act:'tog12', sel:p.top12.includes(c.id), locked:lock})).join('')}</div>
+    ${!lock && n === 12 && S.players.length > 1 ? `<div class="actions"><button class="btn" data-act="selPlayer" data-id="${next.id}">Terminé → ${esc(next.name)}</button></div>` : ''}`;
+}
+
+function vP5(){
+  const p = curPlayer();
+  if (!p) return empty('Ajoute d\'abord les joueurs dans l\'onglet 👥.');
+  if (R().top12.length < 12) return empty('🔒 Les 12 officielles ne sont pas encore saisies. L\'admin les entre dans ⚙️ Admin dès l\'annonce, puis on choisit nos 5.');
+  const lock = R().top5.length === 5;
+  const n = p.top5.length;
+  if (!lock && n > 0 && ui.reveal !== p.id + ':5') return gate(p, '5');
+  const list = R().top12.map(cand).filter(Boolean);
+  const idx = S.players.indexOf(p), next = S.players[(idx + 1) % S.players.length];
+  const done = n === 5 && p.winner;
+  return `<div class="bar">${playerChips('5')}
+      <div class="count ${done ? 'full' : ''}">${esc(p.name)} : ${n} / 5 ${n === 5 ? (p.winner ? '· 👑 ' + esc(cn(p.winner)) : '· touche ★ pour ta Miss France') : ''}</div></div>
+    ${lock ? '<div class="banner">🔒 Les 5 officielles sont connues : les pronos sont verrouillés.</div>' : ''}
+    <div class="grid">${list.map(c => {
+      const sel = p.top5.includes(c.id);
+      return card(c, {act:'tog5', sel, locked:lock, star: sel && !lock, win: p.winner === c.id, badge: p.top12.includes(c.id) ? '✓ dans tes 12' : ''});
+    }).join('')}</div>
+    ${!lock && done && S.players.length > 1 ? `<div class="actions"><button class="btn" data-act="selPlayer" data-id="${next.id}">Terminé → ${esc(next.name)}</button></div>` : ''}`;
+}
+
+function vRank(){
+  const r = R();
+  if (!S.players.length) return empty('Aucun joueur.');
+  const any = r.top12.length || r.top5.length || r.winner;
+  const list = S.players.map(p => Object.assign({p}, score(p)))
+    .sort((a,b) => b.total - a.total || (b.s5 + b.sw) - (a.s5 + a.sw) || b.s12 - a.s12 || a.p.name.localeCompare(b.p.name));
+  let rank = 0;
+  list.forEach((x, i) => { if (i === 0 || x.total !== list[i-1].total) rank = i + 1; x.rank = rank; });
+  const medal = n => ({1:'🥇',2:'🥈',3:'🥉'}[n] || n);
+  const top = list.filter(x => x.rank === 1);
+  let head = '';
+  if (r.winner){
+    head += `<div class="banner ok">👑 Miss France : <b>${esc(cn(r.winner))}</b></div>`;
+    if (top[0].total > 0) head += `<div class="banner ok">🏆 Champion${top.length > 1 ? 's' : ''} familial${top.length > 1 ? 'aux' : ''} : <b>${top.map(x => esc(x.p.name)).join(' & ')}</b> (${top[0].total} pts)</div>`;
+  } else if (!any){
+    head += '<div class="banner">⏳ En attente des résultats officiels (⚙️ Admin).</div>';
+  } else {
+    head += '<div class="banner">Classement provisoire : il manque encore des résultats.</div>';
+  }
+  const rows = list.map(x => {
+    const open = ui.open === x.p.id;
+    return `<div class="rank ${any && x.rank === 1 ? 'first' : ''}" data-act="open" data-id="${x.p.id}">
+      <div class="pos">${any ? medal(x.rank) : '–'}</div>
+      <div class="who">${esc(x.p.name)}<div class="split">12 : ${x.s12} · 5 : ${x.s5} · Miss France : ${x.sw ? '+' + x.sw : '0'}</div></div>
+      <div class="pts">${x.total}<small> pts</small></div></div>${open ? detail(x.p) : ''}`;
+  }).join('');
+  return `<h2>Classement familial</h2>${head}${rows}<p class="mut">Touche un joueur pour voir le détail de ses choix.</p>`;
+}
+function detail(p){
+  const r = R();
+  const chip = (id, ok) => `<span class="chip ${ok === true ? 'ok' : ok === false ? 'ko' : ''}">${ok === true ? '✓ ' : ok === false ? '✗ ' : ''}${esc(cn(id))}</span>`;
+  const lockMsg = '<div class="mut">🔒 Révélé après les résultats.</div>';
+  const b12 = r.top12.length === 12 ? p.top12.map(id => chip(id, r.top12.includes(id))).join('') : lockMsg;
+  const b5 = r.top5.length === 5 ? (p.top5.map(id => chip(id, r.top5.includes(id))).join('') || '<span class="mut">Pas de pronostic.</span>') : lockMsg;
+  const bw = r.winner ? (p.winner ? chip(p.winner, p.winner === r.winner) : '<span class="mut">Pas de pronostic.</span>') : lockMsg;
+  return `<div class="detail"><h4>Ses 12</h4>${b12}<h4>Ses 5</h4>${b5}<h4>Sa Miss France</h4>${bw}</div>`;
+}
+
+function vAdmin(){
+  const r = R();
+  const ok12 = r.top12.length === 12;
+  const g12 = S.candidates.map(c => card(c, {act:'adm12', sel:r.top12.includes(c.id)})).join('');
+  const g5 = ok12 ? r.top12.map(cand).filter(Boolean).map(c => card(c, {act:'adm5', sel:r.top5.includes(c.id)})).join('') : '';
+  const gw = r.top5.length === 5 ? r.top5.map(cand).filter(Boolean).map(c => card(c, {act:'admWin', sel:r.winner === c.id, win:r.winner === c.id})).join('') : '';
+  return `<section class="panel"><h2>Résultats officiels</h2>
+    <h3>① Les 12 demi-finalistes <span class="count ${ok12 ? 'full' : ''}">${r.top12.length} / 12</span></h3>
+    ${(() => { const n = S.players.filter(p => p.top12.length < 12).length; return n && !ok12 ? `<p class="mut">⚠️ ${n} joueur${n > 1 ? 's' : ''} n'${n > 1 ? 'ont' : 'a'} pas fini ${n > 1 ? 'leurs' : 'ses'} 12 : le verrouillage se fait dès le 12ᵉ résultat saisi.</p>` : ''; })()}
+    <div class="grid">${g12}</div>
+    <h3>② Les 5 finalistes <span class="count ${r.top5.length === 5 ? 'full' : ''}">${r.top5.length} / 5</span></h3>
+    ${ok12 ? `<div class="grid">${g5}</div>` : '<p class="mut">Saisis d\'abord les 12.</p>'}
+    <h3>③ Miss France</h3>
+    ${r.top5.length === 5 ? `<div class="grid">${gw}</div>` : '<p class="mut">Saisis d\'abord les 5.</p>'}
+    <div class="actions"><button class="btn sec" data-act="clearResults">Effacer les résultats</button></div></section>
+
+    <section class="panel"><h2>Réglages</h2>
+    <div class="two"><div><label for="setEdition">Nom de l'édition</label><input id="setEdition" value="${esc(S.edition)}"></div>
+    <div><label for="setBonus">Bonus Miss France</label><input id="setBonus" type="number" min="0" max="20" value="${S.bonus}"></div></div>
+    <div class="actions"><button class="btn" data-act="saveSettings">Enregistrer</button></div>
+    <label for="setCands">Candidates (une par ligne : Région — Prénom Nom)</label>
+    <textarea id="setCands">${esc(candsToText(S.candidates))}</textarea>
+    <p class="mut">À modifier avant les pronos. Corriger une faute de frappe garde les choix existants si le nombre de lignes ne change pas.</p>
+    <div class="actions"><button class="btn" data-act="saveCands">Enregistrer la liste</button></div></section>
+
+    <section class="panel"><h2>Sauvegarde &amp; nouvelle édition</h2>
+    <textarea id="bk" placeholder="La sauvegarde apparaît ici (ou colle-la ici pour restaurer)"></textarea>
+    <div class="actions"><button class="btn sec" data-act="exportJ">Exporter / copier</button><button class="btn sec" data-act="importJ">Restaurer</button></div>
+    <div class="actions"><button class="btn sec" data-act="newEdition">Nouvelle édition (garde les joueurs)</button><button class="btn danger" data-act="resetAll">Tout effacer</button></div></section>`;
+}
+
+const TABS = [['joueurs','👥','Joueurs'],['p12','①','Les 12'],['p5','②','Les 5'],['rank','🏆','Classement'],['admin','⚙️','Admin']];
+const VIEWS = {joueurs:vJoueurs, p12:vP12, p5:vP5, rank:vRank, admin:vAdmin};
+
+function render(){
+  const y = window.scrollY;
+  document.getElementById('sub').textContent = S.edition;
+  document.getElementById('nav').innerHTML = TABS.map(t => `<button class="${ui.tab === t[0] ? 'on' : ''}" data-act="tab" data-id="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join('');
+  const warn = storageOK ? '' : '<div class="banner">⚠️ Enregistrement impossible sur cet appareil (navigation privée ?). Exporte la sauvegarde (Admin) avant de fermer la page.</div>';
+  document.getElementById('app').innerHTML = warn + VIEWS[ui.tab]();
+  window.scrollTo(0, y);
+}
+
+/* ---------- actions ---------- */
+function toggleIn(arr, id, max, label){
+  const i = arr.indexOf(id);
+  if (i >= 0){ arr.splice(i, 1); return true; }
+  if (arr.length >= max){ toast(label + ' maximum'); return false; }
+  arr.push(id); return true;
+}
+const ACTIONS = {
+  tab(id){ ui.tab = id; ui.open = null; ui.reveal = null; window.scrollTo(0,0); },
+  reveal(id){ ui.reveal = id; },
+  addPlayer(){
+    const inp = document.getElementById('newPlayer'), name = inp.value.trim();
+    if (!name) return;
+    if (S.players.some(p => p.name.toLowerCase() === name.toLowerCase())){ toast('Ce prénom existe déjà'); return; }
+    const p = {id:uid(), name, top12:[], top5:[], winner:null};
+    S.players.push(p); if (!ui.pid) ui.pid = p.id;
+  },
+  delPlayer(id){
+    const p = S.players.find(x => x.id === id);
+    if (p && confirm('Supprimer ' + p.name + ' et ses pronos ?')){ S.players = S.players.filter(x => x.id !== id); if (ui.pid === id) ui.pid = null; }
+  },
+  selPlayer(id){ ui.pid = id; ui.reveal = null; window.scrollTo(0,0); },
+  tog12(id){ const p = curPlayer(); if (p && R().top12.length < 12){ ui.reveal = p.id + ':12'; toggleIn(p.top12, id, 12, '12'); } },
+  tog5(id){
+    const p = curPlayer(); if (!p || R().top5.length === 5) return;
+    ui.reveal = p.id + ':5';
+    if (toggleIn(p.top5, id, 5, '5') && !p.top5.includes(p.winner)) p.winner = null;
+  },
+  win(id){ const p = curPlayer(); if (p && p.top5.includes(id) && R().top5.length < 5){ ui.reveal = p.id + ':5'; p.winner = (p.winner === id ? null : id); } },
+  open(id){ ui.open = ui.open === id ? null : id; },
+  adm12(id){ toggleIn(R().top12, id, 12, '12'); cleanup(); },
+  adm5(id){ toggleIn(R().top5, id, 5, '5'); cleanup(); },
+  admWin(id){ R().winner = R().winner === id ? null : id; },
+  clearResults(){ if (confirm('Effacer tous les résultats officiels ?')) S.results = {top12:[], top5:[], winner:null}; },
+  saveSettings(){
+    S.edition = document.getElementById('setEdition').value.trim() || S.edition;
+    const b = parseInt(document.getElementById('setBonus').value, 10);
+    S.bonus = isNaN(b) ? S.bonus : Math.max(0, Math.min(20, b));
+    document.getElementById('sub').textContent = S.edition;
+    toast('Réglages enregistrés');
+    return 'noRender';   // garde le texte déjà tapé dans les autres champs
+  },
+  saveCands(){
+    const txt = document.getElementById('setCands').value;
+    const cs = parseCands(txt, S.candidates);
+    if (cs.length < 12){ toast('Il faut au moins 12 candidates'); return 'noRender'; }
+    const keep = new Set(cs.map(c => c.id)), gone = id => !keep.has(id);
+    const r = S.results;
+    const hit = r.top12.filter(gone).length + r.top5.filter(gone).length + (r.winner && gone(r.winner) ? 1 : 0)
+      + S.players.reduce((n, p) => n + p.top12.filter(gone).length + p.top5.filter(gone).length, 0);
+    if (hit && !confirm(hit + ' choix ou résultat(s) concernent des candidates retirées de la liste et seront supprimés. Continuer ?')) return 'noRender';
+    S.candidates = cs; cleanup(); toast('Liste enregistrée (' + cs.length + ')');
+  },
+  exportJ(){
+    const bk = document.getElementById('bk'); bk.value = JSON.stringify(S); bk.focus(); bk.setSelectionRange(0, bk.value.length);
+    try{ navigator.clipboard.writeText(bk.value).then(() => toast('Sauvegarde copiée'), () => toast('Sélectionnée : copie-la à la main')); }
+    catch(e){ toast('Sélectionnée : copie-la à la main'); }
+    return 'noRender';
+  },
+  importJ(){
+    let next = null;
+    try{ next = normalize(JSON.parse(document.getElementById('bk').value)); }catch(e){}
+    if (!next){ toast('Sauvegarde illisible'); return 'noRender'; }
+    if (!confirm('Remplacer la partie en cours par cette sauvegarde ?')) return 'noRender';
+    try{ localStorage.setItem(KEY + '-prev', JSON.stringify(S)); }catch(e){}   // filet de sécurité
+    S = next; cleanup(); ui.pid = null; ui.open = null; ui.reveal = null; toast('Sauvegarde restaurée');
+  },
+  newEdition(){
+    if (!confirm('Effacer tous les pronos et les résultats, en gardant les joueurs et la liste ?')) return;
+    S.players.forEach(p => { p.top12 = []; p.top5 = []; p.winner = null; });
+    S.results = {top12:[], top5:[], winner:null}; toast('Nouvelle édition prête');
+  },
+  resetAll(){
+    if (!confirm('Tout effacer (joueurs, pronos, résultats, liste) ?')) return;
+    S = defaultState(); ui.pid = null; ui.open = null;
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (!fn) return;
+  e.preventDefault();
+  const res = fn(el.dataset.id);
+  save();
+  if (res !== 'noRender') render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'newPlayer'){ ACTIONS.addPlayer(); save(); render(); document.getElementById('newPlayer')?.focus(); }
+});
+
+cleanup(); render();
+</script>
+</body>
+</html>
